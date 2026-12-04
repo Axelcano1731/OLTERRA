@@ -23,6 +23,9 @@
 
 ### Arreglado
 
+- **VSOL: las ONU nuevas de la OLT 2 de Tocaima no aparecían en Autorizar ONU.** Su `show onu
+  auto-find` sale como `Index<TAB>Sn` sin línea de guiones y con el serial como `sn:GPON0048b7b8`;
+  Olterra no lo reconocía y descartaba el PON entero ("No se pudo leer el PON").
 - **VSOL: las ONU 10 en adelante salían sin nombre.** En `show interface brief` la OLT pega el
   número al nombre (`GPON0/1:10LARRY_ALVAREZ`) y Olterra esperaba un espacio: perdía el nombre del
   cliente de esas ONU (salían como "ONU 1/10") y su arriba/abajo de esa lista.

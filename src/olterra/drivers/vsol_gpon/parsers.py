@@ -221,10 +221,29 @@ def _parse_autofind_g0b(text: str, default_pon: int | None) -> list[AutofindRow]
     return rows
 
 
+# La V1.1.9R de Tocaima (2026-12-04): "Index<TAB>Sn" sin línea de guiones y el serial con
+# prefijo, "1<TAB>sn:GPON0048b7b8". Sin esto el PON entero se descartaba y la ONU no aparecía.
+_AUTOFIND_TOCAIMA_HEADER = re.compile(r"(?im)^\s*index\s+sn\s*$")
+_AUTOFIND_TOCAIMA_ROW = re.compile(
+    r"(?im)^\s*(\d+)\s+(?:sn\s*:\s*)?([A-Za-z0-9]{4}[0-9A-Fa-f]{8})\b"
+)
+
+
+def _parse_autofind_tocaima(text: str, default_pon: int | None) -> list[AutofindRow]:
+    rows = []
+    for match in _AUTOFIND_TOCAIMA_ROW.finditer(text):
+        serial = normalize_gpon_serial(match.group(2))
+        if serial is not None:
+            rows.append(AutofindRow(pon=default_pon, serial=serial, index=int(match.group(1))))
+    return rows
+
+
 def parse_autofind(text: str, default_pon: int | None = None) -> list[AutofindRow]:
     """Salida de ``show onu auto-find``: ONUs conectadas sin autorizar."""
     if _AUTOFIND_G0B_HEADER.search(text):
         return _parse_autofind_g0b(text, default_pon)
+    if _AUTOFIND_TOCAIMA_HEADER.search(text):
+        return _parse_autofind_tocaima(text, default_pon)
     result: list[AutofindRow] = []
     tables = _tables_or_empty(text, "vsol.onu.autofind")
     for table in tables:
