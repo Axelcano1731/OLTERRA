@@ -141,3 +141,13 @@ def test_tocaima_capture_has_every_onu_with_its_name() -> None:
     )
     big = [o for o in brief.onus if o.onu >= 10]
     assert big and all(o.description for o in big)
+
+
+def test_autofind_with_tab_columns_and_sn_prefix() -> None:
+    """La V1.1.9R de Tocaima lista las ONU nuevas así (2026-12-04); antes se descartaba el PON."""
+    rows = parsers.parse_autofind("Index\tSn\n1\tsn:GPON0048b7b8\n2\tsn:VSOL0008D09C\n", 1)
+    assert [(r.pon, r.index, r.serial) for r in rows] == [
+        (1, 1, "GPON0048B7B8"),
+        (1, 2, "VSOL0008D09C"),
+    ]
+    assert parsers.parse_autofind("", 2) == []
