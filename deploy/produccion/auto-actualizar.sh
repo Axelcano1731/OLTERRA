@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Actualización automática: el servidor sigue la rama main del repositorio.
 #
-# La corre un temporizador de systemd cada 5 minutos (./olterra.sh auto activar). No hace
+# La corre un temporizador de systemd cada minuto (./olterra.sh auto activar). No hace
 # falta ningún secreto en GitHub ni abrir puertos: el servidor mira el repo (público) y se
 # actualiza solo.
 #
@@ -29,7 +29,7 @@ dir_estado() {
     echo "$dir"
 }
 
-# Dice algo una sola vez: el temporizador corre cada 5 minutos y no hay que repetirlo 288 veces.
+# Dice algo una sola vez: el temporizador corre cada minuto y no hay que repetirlo 1440 veces al día.
 decir() {
     local ultimo=""
     if [ -f "$ESTADO/aviso" ]; then ultimo=$(cat "$ESTADO/aviso"); fi

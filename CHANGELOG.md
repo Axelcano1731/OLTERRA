@@ -17,6 +17,9 @@
 
 ### Cambiado
 
+- **Despliegue más rápido**: la actualización automática mira `main` cada minuto (antes 5). Un
+  merge llega a producción en unos 3 minutos. En el servidor se aplica con
+  `./olterra.sh auto activar`.
 - **Casi en vivo**: el estado y la potencia de cada ONU se leen cada minuto (antes 5); el tráfico
   sigue cada 5. Clientes se refresca cada 15 s, la ficha y Alarmas cada 20 s. Un PON que se cae o
   vuelve se ve en un minuto.

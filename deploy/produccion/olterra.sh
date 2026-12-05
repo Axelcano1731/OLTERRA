@@ -6,7 +6,7 @@
 #   ./olterra.sh actualizar                   respaldo, imágenes nuevas, migraciones, reinicio
 #   ./olterra.sh dominio <dominio>            cambia el dominio (Caddy pide su certificado)
 #   ./olterra.sh rama <rama>                  el servidor pasa a seguir esa rama (main) y actualiza
-#   ./olterra.sh auto activar|desactivar|estado   actualización automática desde main (cada 5 min)
+#   ./olterra.sh auto activar|desactivar|estado   actualización automática desde main (cada minuto)
 #   ./olterra.sh isp <slug> "<Nombre>"        crea un ISP y su primera llave de API
 #   ./olterra.sh llave <slug> <nombre>        otra llave de API para un ISP
 #   ./olterra.sh usuario <slug> <usuario> ["<Nombre>"]   usuario para entrar a la interfaz
@@ -61,7 +61,7 @@ dir_estado() {
 bloquear() {
     if [ "${OLTERRA_BLOQUEO:-0}" = "1" ] || ! command -v flock >/dev/null; then return 0; fi
     exec 9>"$(dir_estado)/lock"
-    flock -n 9 || die "hay otra actualización en curso (la automática corre cada 5 minutos)"
+    flock -n 9 || die "hay otra actualización en curso (la automática corre cada minuto)"
 }
 
 # Anota qué commit quedó corriendo: así la automática no repite lo que ya hiciste a mano.
@@ -289,12 +289,12 @@ Nice=10
 EOF
     cat >"/etc/systemd/system/$AUTO_UNIDAD.timer" <<EOF
 [Unit]
-Description=Olterra: mira main cada 5 minutos
+Description=Olterra: mira main cada minuto
 
 [Timer]
 OnBootSec=3min
-OnUnitInactiveSec=5min
-AccuracySec=30s
+OnUnitInactiveSec=1min
+AccuracySec=5s
 
 [Install]
 WantedBy=timers.target
@@ -302,7 +302,7 @@ EOF
     systemctl daemon-reload
     systemctl enable --now "$AUTO_UNIDAD.timer" >/dev/null
     rama_actual=$(git -C ../.. branch --show-current)
-    echo "Actualización automática activa: cada 5 minutos mira main y, con el CI en verde, se actualiza."
+    echo "Actualización automática activa: cada minuto mira main y, con el CI en verde, se actualiza."
     if [ "$rama_actual" != "main" ]; then
         echo "Ojo: el servidor sigue '${rama_actual:-(commit suelto)}' y la automática solo actualiza main." >&2
         echo "Para seguir main: ./olterra.sh rama main" >&2
