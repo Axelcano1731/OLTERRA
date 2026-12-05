@@ -1,0 +1,63 @@
+{
+  "olterra_version": "0.1.0",
+  "driver": "vsol-gpon",
+  "captured_at": "2026-12-05T19:30:00+00:00",
+  "model": null,
+  "firmware": "V1.1.9R",
+  "anonymized": true,
+  "host_key": null,
+  "commands": [
+    {
+      "key": "onu.tcont",
+      "command": "onu 1 tcont 1 dba default1",
+      "pon": 3,
+      "onu": 1,
+      "ok": true,
+      "error": null,
+      "source": "Alta en producción desde Olterra (OLT 2 de Tocaima, ONU 3/1), 2026-12-05",
+      "file": "cli/onu.tcont_pon3_onu1.txt"
+    },
+    {
+      "key": "onu.gemport",
+      "command": "onu 1 gemport 1 tcont 1",
+      "pon": 3,
+      "onu": 1,
+      "ok": true,
+      "error": null,
+      "source": "Alta en producción desde Olterra (OLT 2 de Tocaima, ONU 3/1), 2026-12-05",
+      "file": "cli/onu.gemport_pon3_onu1.txt"
+    },
+    {
+      "key": "onu.service",
+      "command": "onu 1 service ser_1 gemport 1 vlan 111",
+      "pon": 3,
+      "onu": 1,
+      "ok": true,
+      "error": null,
+      "source": "Alta en producción desde Olterra (OLT 2 de Tocaima, ONU 3/1), 2026-12-05",
+      "file": "cli/onu.service_pon3_onu1.txt"
+    },
+    {
+      "key": "onu.service_port",
+      "command": "onu 1 service-port 1 gemport 1 uservlan 111 vlan 111",
+      "pon": 3,
+      "onu": 1,
+      "ok": true,
+      "error": null,
+      "source": "Alta en producción desde Olterra (OLT 2 de Tocaima, ONU 3/1), 2026-12-05",
+      "file": "cli/onu.service_port_pon3_onu1.txt"
+    },
+    {
+      "key": "onu.service_config",
+      "command": "show running-config onu 1",
+      "pon": 3,
+      "onu": 1,
+      "ok": true,
+      "error": null,
+      "source": "Alta en producción desde Olterra (OLT 2 de Tocaima, ONU 3/1), 2026-12-05",
+      "file": "cli/onu.service_config_pon3_onu1.txt"
+    }
+  ],
+  "snmp": [],
+  "note": "Alta desde Olterra: las líneas de servicio quedaron así en la configuración de la OLT"
+}

@@ -1195,3 +1195,37 @@ def test_wifi_pppoe_and_authorize_with_profiles(env: Env) -> None:
         f"/v1/olts/{vsol['id']}/onus/authorize-profiles", json=alta, headers=env.headers()
     )
     assert vsol_alta.status_code == 400  # en VSOL el alta va con un plan
+
+
+def test_olt_remembers_its_alta_profiles(env: Env) -> None:
+    """La BCD de Tocaima siempre da de alta con línea 10 y servicio 11 (2026-12-05): se fijan en
+    Editar OLT y cada alta deja los suyos para la próxima."""
+    bcd = create_olt(env, driver="bcd-gpon", real_ip="10.9.2.2", model="BCD-1508GS")
+    assert bcd["default_line_profile"] is None and bcd["default_srv_profile"] is None
+    fixed = env.client.patch(
+        f"/v1/olts/{bcd['id']}",
+        json={"default_line_profile": 10, "default_srv_profile": 11},
+        headers=env.headers(),
+    )
+    assert fixed.status_code == 200, fixed.text
+    assert (fixed.json()["default_line_profile"], fixed.json()["default_srv_profile"]) == (10, 11)
+
+    alta = env.client.post(
+        f"/v1/olts/{bcd['id']}/onus/authorize-profiles",
+        json={
+            "pon": 1,
+            "onu": 2,
+            "serial": "GPON00C296D7",
+            "line_profile": 12,
+            "srv_profile": 13,
+            "customer": "Elsa Blandon",
+        },
+        headers=env.headers(),
+    )
+    assert alta.status_code == 202, alta.text
+    again = env.client.get(f"/v1/olts/{bcd['id']}", headers=env.headers()).json()
+    assert (again["default_line_profile"], again["default_srv_profile"]) == (12, 13)
+    bad = env.client.patch(
+        f"/v1/olts/{bcd['id']}", json={"default_line_profile": -1}, headers=env.headers()
+    )
+    assert bad.status_code == 422

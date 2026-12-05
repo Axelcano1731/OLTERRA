@@ -91,6 +91,12 @@ class OltUpdate(BaseModel):
     password: SecretStr | None = Field(None, min_length=1)
     enable_password: SecretStr | None = None
     snmp_community: SecretStr | None = None
+    default_line_profile: int | None = Field(
+        None, ge=0, le=32767, description="Perfil de línea para las altas (HSGQ, BCD)"
+    )
+    default_srv_profile: int | None = Field(
+        None, ge=0, le=32767, description="Perfil de servicio para las altas (HSGQ, BCD)"
+    )
 
     _driver = field_validator("driver")(_known_driver)
 
@@ -118,6 +124,10 @@ class OltOut(BaseModel):
     )
     status: str = Field(description="pending (nunca consultada), online o unreachable")
     last_seen_at: datetime | None = Field(None, description="Última vez que respondió")
+    default_line_profile: int | None = Field(
+        None, description="Perfil de línea que propone el alta (el de la última, o el fijado)"
+    )
+    default_srv_profile: int | None = None
     created_at: datetime
 
     _ips = field_validator("real_ip", "nat_ip", mode="before")(_ip_text)

@@ -14,14 +14,18 @@ const props = defineProps<{
   row: AutofindRow & { pon: number }
   /** La primera posición libre del PON. */
   freeOnu: number
+  /** Los perfiles de la última alta en esta OLT (o los fijados en Editar OLT). */
+  defaultLine?: number | null
+  defaultSrv?: number | null
 }>()
 const emit = defineEmits<{ finished: [] }>()
 
 const open = ref(false)
 const customer = ref('')
 const position = ref(props.freeOnu)
-const lineProfile = ref(0)
-const srvProfile = ref(0)
+const lineProfile = ref(props.defaultLine ?? 0)
+const srvProfile = ref(props.defaultSrv ?? 0)
+const remembered = props.defaultLine !== null && props.defaultLine !== undefined
 const submitted = ref(false)
 const preview = computed(() => oltLabel(customer.value, 64))
 
@@ -116,8 +120,13 @@ async function authorize(): Promise<void> {
         </div>
       </div>
       <p class="text-xs text-muted">
-        La VLAN y la velocidad salen de los perfiles de la OLT (en la de Tocaima, 0 y 0). El Wi‑Fi y
-        el PPPoE se configuran en la ONU.
+        La VLAN y la velocidad salen de los perfiles de la OLT.
+        {{
+          remembered
+            ? 'Estos son los de la última alta en esta OLT (se fijan en Editar OLT).'
+            : 'Olterra recuerda los de esta alta para las próximas.'
+        }}
+        El Wi‑Fi y el PPPoE se configuran en la ONU.
       </p>
       <AlertBox
         v-if="write.state.value"

@@ -814,6 +814,9 @@ async def authorize_with_profiles(
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST, "En esta OLT el alta va con un plan (Autorizar ONU)"
             )
+        # La próxima alta en esta OLT los propone: casi siempre son los mismos.
+        olt.default_line_profile = body.line_profile
+        olt.default_srv_profile = body.srv_profile
     name = clean_label(body.customer, limit=64)
     where = {"pon": body.pon, "onu": body.onu}
     profiles = {"line_profile": body.line_profile, "srv_profile": body.srv_profile}
