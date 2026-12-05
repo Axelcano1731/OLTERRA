@@ -182,6 +182,9 @@ class Olt(Base):
     monitored_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Cuándo se pidió la última lectura de tráfico (migración 0014): va en uno de cada pocos sondeos.
     traffic_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Perfiles con que se dan de alta sus ONU (HSGQ, BCD; migración 0017): los de la última alta.
+    default_line_profile: Mapped[int | None] = mapped_column(Integer)
+    default_srv_profile: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

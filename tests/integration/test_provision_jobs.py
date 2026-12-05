@@ -297,3 +297,55 @@ def test_authorize_explains_problems_in_plain_words(env: Env, no_wait: None) -> 
             assert [s["status"] for s in job["steps"]][:2] == ["failed", "pending"]
     finally:
         state.settings.allow_unverified_writes = False
+
+
+def test_authorize_onu_without_private_commands(env: Env, no_wait: None) -> None:  # noqa: F811
+    """Una ONU que no habla los comandos privados (la V422 de Tocaima, 2026-12-05): el alta
+    queda en verde, autorizada y con servicio, y dice que el PPPoE y el WiFi van en la ONU."""
+    state = env.client.app.state.olterra  # type: ignore[attr-defined]
+    state.settings.allow_unverified_writes = True
+    try:
+        with SimulatorThread() as simulator:
+            simulator.sim.config.no_private.add("VSOL00BEEF01")
+            olt = create_olt(
+                env,
+                real_ip="127.0.0.1",
+                ssh_port=simulator.port,
+                model="V1600G0-B",
+                firmware="V1.4.8R",
+                enable_password="olterra-sim",
+            )
+            template = env.client.post(
+                "/v1/provision-templates",
+                json={
+                    "name": "Hogar VLAN 111",
+                    "body": TEMPLATE,
+                    "onu_admin_password": ONU_ADMIN_KEY,
+                },
+                headers=env.headers(),
+            ).json()
+            response = env.client.post(
+                f"/v1/olts/{olt['id']}/onus/authorize",
+                json={
+                    "template_id": template["id"],
+                    "pon": 1,
+                    "serial": "VSOL00BEEF01",
+                    "customer": "Julio Bernal",
+                    "pppoe_user": "julio.bernal",
+                    "pppoe_password": PPPOE_KEY,
+                },
+                headers=env.headers(),
+            )
+            assert response.status_code == 202, response.text
+            job = drive(env, response.json()["id"])
+
+            assert job["status"] == "done", job
+            steps = {s["key"]: s for s in job["steps"]}
+            assert steps["configure"]["status"] == "skipped"
+            assert "propia ONU" in steps["configure"]["message"]
+            assert steps["verify"]["status"] == "done"
+            onu = next(o for o in simulator.sim.config.onus if o.serial == "VSOL00BEEF01")
+            assert not [line for line in onu.config if " pri " in line]
+            assert any(" service-port " in line for line in onu.config)
+    finally:
+        state.settings.allow_unverified_writes = False

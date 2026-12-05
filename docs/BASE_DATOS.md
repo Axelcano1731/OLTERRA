@@ -104,6 +104,7 @@ después con el tenant fijado y bajo RLS. Solo `olterra_app` las puede ejecutar.
 | `0011` | `olts.cli_protocol` (`ssh` por defecto o `telnet`) y `olts.telnet_port` (23): OLT que no aceptan a los usuarios de la CLI por SSH |
 | `0012` | `tunnel_routers.gateway_credential_id` y `ssh_port`: el MikroTik como puerta hacia sus OLT |
 | `0013` | La API crea usuarios (`GRANT INSERT ON users`), cambia `tenants.name` y guarda `onu_status.customer_name` |
+| `0017` | `olts.default_line_profile` y `default_srv_profile`: los perfiles con que se dan de alta las ONU en HSGQ y BCD (los de la última alta o los fijados en Editar OLT) |
 | `0016` | Sesiones PPPoE: `pppoe_sessions` (las activas de cada MikroTik con contadores y plan de su cola; RLS + FORCE, FK compuesta a `tunnel_routers`), `onu_status.pppoe_user` y `pppoe_user_source` (`nombre` o `manual`) y `tunnel_routers.monitor_requested_at`/`monitor_plan_id` |
 | `0015` | Velocidad: `onu_rates` (bajada y subida promedio de cada lectura, cada 5 minutos; RLS + FORCE, FK compuesta; 8 días) y `onu_status.plan_mbps` (el plan del cliente, puesto en la ficha) |
 | `0014` | Consumo: `onu_traffic` (RLS + FORCE, FK compuesta), los contadores y el promedio en `onu_status` y `olts.traffic_requested_at` (cuándo se pidió la última lectura de tráfico) |

@@ -29,6 +29,9 @@ const form = reactive({
   sshPort: 22,
   telnetPort: 23,
   snmpPort: 161,
+  // HSGQ y BCD: perfiles que propone el alta (vacío = sin fijar).
+  lineProfile: null as number | null,
+  srvProfile: null as number | null,
   // Las claves no vuelven de la API: vacío = no se cambia.
   username: '',
   password: '',
@@ -46,6 +49,8 @@ watch(olt.data, (value) => {
   form.cliProtocol = value.cli_protocol
   form.telnetPort = value.telnet_port
   form.snmpPort = value.snmp_port
+  form.lineProfile = value.default_line_profile ?? null
+  form.srvProfile = value.default_srv_profile ?? null
 })
 
 const submitted = ref(false)
@@ -85,6 +90,14 @@ function body(): OltUpdate {
   if (form.cliProtocol !== current.cli_protocol) changes.cli_protocol = form.cliProtocol
   if (form.telnetPort !== current.telnet_port) changes.telnet_port = form.telnetPort
   if (form.snmpPort !== current.snmp_port) changes.snmp_port = form.snmpPort
+  const profile = (value: number | null | string) =>
+    value === '' || value === null ? null : Number(value)
+  if (profile(form.lineProfile) !== (current.default_line_profile ?? null)) {
+    changes.default_line_profile = profile(form.lineProfile)
+  }
+  if (profile(form.srvProfile) !== (current.default_srv_profile ?? null)) {
+    changes.default_srv_profile = profile(form.srvProfile)
+  }
   if (form.username.trim()) changes.username = form.username.trim()
   if (form.password) changes.password = form.password
   if (form.enablePassword) changes.enable_password = form.enablePassword
@@ -213,6 +226,40 @@ async function submit(): Promise<void> {
               />
               <p v-if="show('snmpPort')" class="hint text-danger">{{ show('snmpPort') }}</p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section v-if="form.driver === 'hsgq-gpon' || form.driver === 'bcd-gpon'" class="space-y-4">
+        <div>
+          <h2 class="font-semibold">Perfiles para las altas</h2>
+          <p class="text-sm text-muted">
+            Los perfiles de línea y de servicio con que Autorizar ONU propone dar de alta las ONU de
+            esta OLT. Cada alta deja los suyos para la próxima.
+          </p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="perfil-linea-alta" class="label">Perfil de línea</label>
+            <input
+              id="perfil-linea-alta"
+              v-model.number="form.lineProfile"
+              type="number"
+              min="0"
+              max="32767"
+              class="input"
+            />
+          </div>
+          <div>
+            <label for="perfil-servicio-alta" class="label">Perfil de servicio</label>
+            <input
+              id="perfil-servicio-alta"
+              v-model.number="form.srvProfile"
+              type="number"
+              min="0"
+              max="32767"
+              class="input"
+            />
           </div>
         </div>
       </section>
