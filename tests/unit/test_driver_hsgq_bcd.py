@@ -325,3 +325,19 @@ def test_empty_pon_is_not_a_failure() -> None:
     errors = get_driver("bcd-gpon").session.error_patterns
     assert not any(re.search(p, "Error: There is no ONT available.", re.M) for p in errors)
     assert any(re.search(p, "Error: Parameter error", re.M) for p in errors)
+
+
+def test_bcd_autofind_with_a_new_onu() -> None:
+    """La primera ONU nueva vista en la BCD de Tocaima (2026-12-05): el encabezado "Port SN" con
+    un solo espacio hacía que se descartara el PON."""
+    text = (
+        "-----------------------------------------------------------------------------\n"
+        "  Index  Port SN            Password    ******\n"
+        " ----------------------------------------------------------------------------\n"
+        "  1      3    GPON003B21D8  1234567890  2000-01-03 10:57:14\n"
+        "-----------------------------------------------------------------------------\n"
+        "  Total: 1\n"
+    )
+    rows = bcd_gpon.parse_autofind(text, 3)
+    assert [(r.pon, r.serial) for r in rows] == [(3, "GPON003B21D8")]
+    assert bcd_gpon.parse_autofind("Error: The automatically found ONTs does not exist.\n", 1) == []

@@ -23,6 +23,9 @@
 
 ### Arreglado
 
+- **BCD: las ONU que piden paso no aparecían en Autorizar ONU.** En `show ont autofind` el
+  encabezado `Port SN` va con un solo espacio y el lector juntaba las dos columnas: no encontraba
+  los seriales y descartaba el PON. Era la primera ONU nueva que mostraba la BCD de Tocaima.
 - **VSOL: las ONU nuevas de la OLT 2 de Tocaima no aparecían en Autorizar ONU.** Su `show onu
   auto-find` sale como `Index<TAB>Sn` sin línea de guiones y con el serial como `sn:GPON0048b7b8`;
   Olterra no lo reconocía y descartaba el PON entero ("No se pudo leer el PON").
