@@ -188,9 +188,13 @@ como **públicos** (GHCR los crea privados). Si se prefieren privados, el servid
 
 ### 4.1 Actualización automática desde `main`
 
-Cada 5 minutos el servidor mira `main` y, si hay un commit nuevo, se actualiza solo. Es el
-servidor quien consulta, no GitHub quien entra: **no hay ninguna llave del servidor en GitHub
-ni puertos nuevos abiertos**.
+Cada minuto el servidor mira `main` y, si hay un commit nuevo, se actualiza solo: un merge
+llega a producción en unos 3 minutos (lo que tarda el CI de `main` más el minuto de espera).
+Es el servidor quien consulta, no GitHub quien entra: **no hay ninguna llave del servidor en
+GitHub ni puertos nuevos abiertos**. A la API de GitHub solo le pregunta mientras un commit
+nuevo espera su CI, así que mirar cada minuto no se acerca al límite de consultas sin token.
+El temporizador lo instala `./olterra.sh auto activar`: si cambia su intervalo, se vuelve a
+correr ese comando en el servidor.
 
 1. Trae `main`. Sin commit nuevo, no hace nada.
 2. **Espera al CI de ese commit**: `pruebas`, `interfaz`, `imagen` y `despliegue` en verde.
