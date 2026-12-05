@@ -275,10 +275,21 @@ def parse_rx_power(text: str, default_pon: int | None = None) -> list[RxReading]
     return readings
 
 
+# Fila de "show ont autofind <pon>" (2026-12-05, primera ONU nueva vista en la OLT de Tocaima):
+# "  1      3    GPON003B21D8  1234567890  2000-01-03 10:57:14". El encabezado "Port SN" va con un
+# solo espacio, así que el parser genérico juntaba las dos columnas y descartaba el PON.
+_AUTOFIND_ROW = re.compile(r"(?m)^\s*\d+\s+(\d+)\s+([A-Za-z0-9]{4}[0-9A-Fa-f]{8})\b")
+
+
 def parse_autofind(text: str, default_pon: int | None = None) -> list[AutofindRow]:
     if _NOTHING.search(text) or not text.strip():
         return []
-    return generic_autofind(text, default_pon)
+    rows = [
+        AutofindRow(pon=int(match.group(1)), serial=serial)
+        for match in _AUTOFIND_ROW.finditer(text)
+        if (serial := normalize_gpon_serial(match.group(2))) is not None
+    ]
+    return rows or generic_autofind(text, default_pon)
 
 
 def parse_version(text: str) -> VersionInfo:
