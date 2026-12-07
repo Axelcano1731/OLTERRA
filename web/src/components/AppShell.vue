@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   Bell,
+  BookOpen,
   GitCompareArrows,
   House,
   LayoutTemplate,
@@ -95,6 +96,10 @@ const GROUPS: { title?: string; items: NavItem[] }[] = [
       },
     ],
   },
+  {
+    title: 'Ayuda',
+    items: [{ to: { name: 'manual' }, label: 'Manual', icon: BookOpen, routes: ['manual'] }],
+  },
 ]
 
 // Lo que viene según el plan (docs/ARQUITECTURA.md): se ve, pero no se puede abrir.
@@ -152,9 +157,9 @@ async function logout(): Promise<void> {
 </script>
 
 <template>
-  <div class="min-h-dvh lg:pl-64">
+  <div class="min-h-dvh lg:pl-64 print:pl-0">
     <header
-      class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface/90 px-4 backdrop-blur lg:hidden"
+      class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface/90 px-4 backdrop-blur lg:hidden print:hidden"
     >
       <RouterLink :to="{ name: 'panel' }" class="text-ink"><Logo /></RouterLink>
       <button type="button" class="btn-ghost p-2" aria-label="Abrir menú" @click="menuOpen = true">
@@ -171,7 +176,7 @@ async function logout(): Promise<void> {
 
     <aside
       :class="[
-        'fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-sidebar text-sidebar-ink transition-transform duration-200 lg:translate-x-0',
+        'fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-sidebar text-sidebar-ink transition-transform duration-200 lg:translate-x-0 print:hidden',
         menuOpen ? 'translate-x-0' : '-translate-x-full',
       ]"
     >
@@ -281,7 +286,7 @@ async function logout(): Promise<void> {
       </div>
     </aside>
 
-    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:max-w-none print:p-0">
       <RouterView />
     </main>
   </div>

@@ -4,6 +4,12 @@
 
 ### Agregado
 
+- **Manual de uso dentro de la aplicación** (`/manual`, **Manual** en el menú): 16 capítulos, de
+  Primeros pasos a Glosario, con pasos numerados, consejos, tablas (estados de la ONU, señal,
+  alarmas, qué hace cada marca) y problemas frecuentes. Tiene buscador sin tildes, índice que
+  sigue la lectura, atajos a lo que más se busca y botón para imprimirlo o guardarlo en PDF. Cada
+  pantalla tiene un botón **Ayuda** que abre su capítulo. El texto solo se descarga al abrir el
+  manual.
 - **Perfiles de alta por OLT (HSGQ, BCD)**: Autorizar ONU propone los perfiles de línea y de
   servicio de la última alta en esa OLT, y se pueden fijar en Editar OLT (la BCD de Tocaima usa
   10 y 11). Migración `0017` (`olts.default_line_profile`, `default_srv_profile`).

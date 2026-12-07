@@ -2,6 +2,8 @@
 import { ArrowLeft } from '@lucide/vue'
 import type { RouteLocationRaw } from 'vue-router'
 
+import HelpLink from './HelpLink.vue'
+
 defineProps<{
   title: string
   description?: string
@@ -25,7 +27,8 @@ defineProps<{
       <p v-if="description" class="mt-1 max-w-2xl text-sm text-muted">{{ description }}</p>
       <slot name="meta" />
     </div>
-    <div v-if="$slots.actions" class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <HelpLink />
       <slot name="actions" />
     </div>
   </header>

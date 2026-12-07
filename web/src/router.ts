@@ -12,7 +12,11 @@ declare module 'vue-router' {
 
 export const router = createRouter({
   history: createWebHistory(),
-  scrollBehavior: () => ({ top: 0 }),
+  // Con #ancla (el manual) va a esa parte; si no, arriba.
+  scrollBehavior: (to, from) =>
+    to.hash
+      ? { el: to.hash, top: 80, behavior: from.name === to.name ? 'smooth' : 'auto' }
+      : { top: 0 },
   routes: [
     {
       path: '/entrar',
@@ -165,6 +169,12 @@ export const router = createRouter({
           name: 'recon-new',
           component: () => import('@/views/ReconNewView.vue'),
           meta: { title: 'Nueva conciliación' },
+        },
+        {
+          path: 'manual',
+          name: 'manual',
+          component: () => import('@/views/ManualView.vue'),
+          meta: { title: 'Manual' },
         },
         {
           path: 'conciliacion/:id',
