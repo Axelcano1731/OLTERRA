@@ -1215,10 +1215,10 @@ def test_olt_remembers_its_alta_profiles(env: Env) -> None:
         json={
             "pon": 1,
             "onu": 2,
-            "serial": "GPON00C296D7",
+            "serial": "GPON00A1B2C3",
             "line_profile": 12,
             "srv_profile": 13,
-            "customer": "Elsa Blandon",
+            "customer": "Cliente Prueba",
         },
         headers=env.headers(),
     )
