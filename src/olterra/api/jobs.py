@@ -274,7 +274,10 @@ async def _start_step(session: AsyncSession, state: AppState, job: ProvisionJob)
             ]
             plan = build_read_plan(driver, calls=calls, credential=credential, **common)
         elif job.step == "authorize":
-            calls = [*base_calls(template, _client(job)), CommandCall("config.save")]
+            # Mover aquí: el registro viejo del mismo serial se borra antes (la OLT no lo deja
+            # dos veces).
+            moved = [CommandCall("onu.delete", req["replace"])] if req.get("replace") else []
+            calls = [*moved, *base_calls(template, _client(job)), CommandCall("config.save")]
             plan = build_write_plan(
                 driver,
                 calls=calls,

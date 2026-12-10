@@ -20,6 +20,7 @@ from fastapi import APIRouter, HTTPException, status
 from pydantic import SecretStr
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from olterra.api import jobs
 from olterra.api.deps import State, Tenant
@@ -42,7 +43,7 @@ from olterra.api.schemas import (
     WritePlanOut,
 )
 from olterra.api.state import audit
-from olterra.db.models import Olt, ProvisionJob, ProvisionTemplate
+from olterra.db.models import Olt, OnuStatus, ProvisionJob, ProvisionTemplate
 from olterra.drivers import get_driver
 from olterra.drivers.base import CommandCall
 from olterra.drivers.vsol_gpon.parsers import real_equipment_id
@@ -54,6 +55,7 @@ from olterra.drivers.vsol_gpon.provisioning import (
     service_calls,
 )
 from olterra.executor.plan import Credential, Priority
+from olterra.identifiers import normalize_gpon_serial
 from olterra.orchestrator import (
     build_read_plan,
     build_write_plan,
@@ -316,6 +318,63 @@ async def _write(
     )
 
 
+def _registered(row: OnuStatus) -> str:
+    name = row.customer_name or row.description
+    return f"Esta ONU ya está registrada en esta OLT en el PON {row.pon}, posición {row.onu}" + (
+        f" ({name})" if name else ""
+    )
+
+
+async def check_serial_free(
+    session: AsyncSession,
+    olt_id: UUID,
+    serial: str,
+    *,
+    at: tuple[int, int | None],
+    replace: OnuRef | None,
+) -> dict[str, int] | None:
+    """La OLT no deja registrar el mismo serial dos veces, y lo dice con un error en inglés que
+    no se entiende ("la MAC repetida", 2026-12-10). Antes de tocarla, Olterra mira en el
+    monitoreo si este serial ya está en otra posición de la OLT y lo dice en palabras.
+
+    Con ``replace`` apuntando a ese registro, y si está sin servicio, devuelve dónde borrarlo
+    antes del alta ("Mover aquí"). Un registro en línea no se toca: sería otra ONU con el mismo
+    serial, y se le cortaría el servicio a un cliente que navega. Si Olterra no lo ve registrado,
+    no hay nada que borrar (aunque llegue ``replace``)."""
+    rows = (
+        (
+            await session.execute(
+                select(OnuStatus).where(OnuStatus.olt_id == olt_id, OnuStatus.serial.is_not(None))
+            )
+        )
+        .scalars()
+        .all()
+    )
+    taken = [
+        row
+        for row in rows
+        if normalize_gpon_serial(row.serial) == serial and (row.pon, row.onu) != at
+    ]
+    if not taken:
+        return None
+    wanted = (replace.pon, replace.onu) if replace is not None else None
+    other = next((row for row in taken if (row.pon, row.onu) != wanted), None)
+    if other is not None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"{_registered(other)}. La OLT no deja el mismo serial dos veces: quita ese registro"
+            " («Mover aquí» en Autorizar ONU) y vuelve a intentar.",
+        )
+    old = taken[0]
+    if old.online:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"{_registered(old)} y allá está en línea: puede ser otra ONU con el mismo serial."
+            " Olterra no le quita el servicio a un cliente que navega; revísala en el sitio.",
+        )
+    return {"pon": old.pon, "onu": old.onu}
+
+
 def _check_client(template: TemplateBody, body: AuthorizeIn | ConfigureIn) -> None:
     """Lo que falta o no sirve, antes de tocar la OLT y en palabras del operador."""
     if template.wan is not None and not (body.pppoe_user and body.pppoe_password):
@@ -469,6 +528,9 @@ async def authorize_onu(olt_id: UUID, body: AuthorizeIn, ctx: Tenant, state: Sta
         template = TemplateBody.model_validate(
             (await _get_template(session, body.template_id)).body
         )
+        replace = await check_serial_free(
+            session, olt_id, body.serial, at=(body.pon, body.onu), replace=body.replace
+        )
     _check_client(template, body)
     description = clean_label(body.customer, limit=64)
     wifi_ssid = clean_label(body.wifi_name, limit=32) if body.wifi_name else None
@@ -480,6 +542,8 @@ async def authorize_onu(olt_id: UUID, body: AuthorizeIn, ctx: Tenant, state: Sta
         "equipment_id": real_equipment_id(body.equipment_id),
         "pppoe_user": body.pppoe_user,
         "wifi_ssid": wifi_ssid,
+        # El registro viejo del mismo serial, que el paso de autorizar borra primero.
+        "replace": replace,
     }
     return await _start(olt_id, ctx, state, "authorize", body.template_id, request, _secrets(body))
 
@@ -814,22 +878,34 @@ async def authorize_with_profiles(
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST, "En esta OLT el alta va con un plan (Autorizar ONU)"
             )
+        replace = await check_serial_free(
+            session, olt_id, body.serial, at=(body.pon, body.onu), replace=body.replace
+        )
         # La próxima alta en esta OLT los propone: casi siempre son los mismos.
         olt.default_line_profile = body.line_profile
         olt.default_srv_profile = body.srv_profile
     name = clean_label(body.customer, limit=64)
     where = {"pon": body.pon, "onu": body.onu}
     profiles = {"line_profile": body.line_profile, "srv_profile": body.srv_profile}
+    # El registro viejo del mismo serial se borra primero: la OLT no deja el serial dos veces.
+    moved = [CommandCall("onu.delete", replace)] if replace else []
     return await _write(
         olt_id,
         ctx,
         state,
         action="onu.authorize",
         calls=[
+            *moved,
             CommandCall("onu.authorize", {**where, "serial": body.serial, **profiles}),
             CommandCall("onu.set_description", {**where, "description": name}),
             CommandCall("config.save"),
         ],
         verify=[],
-        audit_after={**where, "serial": body.serial, "description": name, **profiles},
+        audit_after={
+            **where,
+            "serial": body.serial,
+            "description": name,
+            **profiles,
+            **({"quita_registro_viejo": replace} if replace else {}),
+        },
     )

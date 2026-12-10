@@ -4,6 +4,15 @@
 
 ### Agregado
 
+- **ONU con el serial ya registrado en otra posición** ("la MAC repetida", OLT 1 de Tocaima): la
+  OLT no deja el mismo serial dos veces y lo decía con un error en inglés. Ahora Autorizar ONU lo
+  avisa en la tarjeta de la ONU nueva (PON, posición y nombre del registro viejo) y, si ese
+  registro está caído, **Mover aquí** lo quita y autoriza la ONU en el mismo paso (las tres
+  marcas). Si está en línea no se toca: sería otra ONU con el serial repetido. La API revisa lo
+  mismo antes de tocar la OLT (409 en palabras) y acepta `replace: {pon, onu}` en
+  `/onus/authorize` y `/onus/authorize-profiles`. Los errores conocidos de la OLT en las altas
+  (serial repetido, posición ocupada, ONU o perfil que no existe) se muestran en palabras, con lo
+  que respondió la OLT al final.
 - **Manual de uso dentro de la aplicación** (`/manual`, **Manual** en el menú): 16 capítulos, de
   Primeros pasos a Glosario, con pasos numerados, consejos, tablas (estados de la ONU, señal,
   alarmas, qué hace cada marca) y problemas frecuentes. Tiene buscador sin tildes, índice que

@@ -6,6 +6,7 @@ import {
   authorizeOnu,
   configureOnu,
   type AutofindRow,
+  type OnuStatus,
   type ProvisionJob,
   type ProvisionTemplate,
 } from '@/api'
@@ -17,11 +18,14 @@ import { useJob } from '@/lib/useJob'
 import AlertBox from './AlertBox.vue'
 import CustomerServiceFields from './CustomerServiceFields.vue'
 import JobProgress from './JobProgress.vue'
+import SerialTakenNotice from './SerialTakenNotice.vue'
 
 const props = defineProps<{
   oltId: string
   row: AutofindRow & { pon: number }
   plans: ProvisionTemplate[]
+  /** Dónde tiene ya la OLT este mismo serial (del monitoreo), si lo tiene. */
+  registered?: OnuStatus | null
 }>()
 const emit = defineEmits<{ finished: [job: ProvisionJob] }>()
 
@@ -40,6 +44,11 @@ const error = ref<string | null>(null)
 const { job, error: jobError, follow, stop } = useJob()
 // La ONU ya quedó autorizada y falta internet/WiFi: el reintento solo hace eso.
 const resume = ref<{ pon: number; onu: number } | null>(null)
+
+// La OLT no deja el mismo serial dos veces: un registro viejo sin servicio se quita en el paso de
+// autorizar ("Mover aquí"); uno en línea no se toca.
+const moving = computed(() => !!props.registered && !props.registered.online)
+const blocked = computed(() => !!props.registered?.online)
 
 const plan = computed(() => props.plans.find((item) => item.id === planId.value))
 const preview = computed(() => oltLabel(customer.value, 64))
@@ -61,6 +70,9 @@ async function authorize(): Promise<void> {
           serial: props.row.serial,
           customer: customer.value.trim(),
           ...(model.value && EQUIPMENT_ID.test(model.value) ? { equipment_id: model.value } : {}),
+          ...(moving.value && props.registered
+            ? { replace: { pon: props.registered.pon, onu: props.registered.onu } }
+            : {}),
           ...customerPayload(plan.value, service),
         })
     forgetSecrets(service)
@@ -96,9 +108,18 @@ function retry(): void {
         <p class="font-mono text-sm font-medium">{{ row.serial }}</p>
         <p class="text-xs text-muted">{{ model ?? 'ONU' }} · PON {{ row.pon }}</p>
       </div>
-      <button v-if="!open && !job" type="button" class="btn-primary" @click="open = true">
-        Autorizar
+      <button
+        v-if="!open && !job"
+        type="button"
+        class="btn-primary"
+        :disabled="blocked"
+        @click="open = true"
+      >
+        {{ moving ? 'Mover aquí' : 'Autorizar' }}
       </button>
+    </div>
+    <div v-if="registered && !job && !resume" class="px-4 pb-3">
+      <SerialTakenNotice :olt-id="oltId" :registered="registered" />
     </div>
 
     <form
@@ -157,7 +178,13 @@ function retry(): void {
         <button type="button" class="btn-secondary" @click="open = false">Cancelar</button>
         <button type="submit" class="btn-primary" :disabled="busy">
           <LoaderCircle v-if="busy" class="size-4 animate-spin" />
-          {{ resume ? 'Configurar internet' : 'Autorizar y configurar' }}
+          {{
+            resume
+              ? 'Configurar internet'
+              : moving
+                ? 'Mover aquí, autorizar y configurar'
+                : 'Autorizar y configurar'
+          }}
         </button>
       </div>
     </form>

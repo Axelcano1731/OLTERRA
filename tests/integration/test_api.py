@@ -20,8 +20,16 @@ from sqlalchemy import select
 from olterra.admin import create_api_key, create_tenant
 from olterra.api.app import create_app
 from olterra.config import Settings
-from olterra.db.models import AuditLog, Credential, Olt, ProvisionJob, TenantKey, TunnelRouter
-from olterra.db.session import create_engine, session_factory
+from olterra.db.models import (
+    AuditLog,
+    Credential,
+    Olt,
+    OnuStatus,
+    ProvisionJob,
+    TenantKey,
+    TunnelRouter,
+)
+from olterra.db.session import create_engine, session_factory, tenant_session
 from olterra.devtools.demo_recon import demo_input
 from olterra.devtools.vsol_sim import VsolSimulator
 from olterra.executor.bus import MemoryBus
@@ -1195,6 +1203,98 @@ def test_wifi_pppoe_and_authorize_with_profiles(env: Env) -> None:
         f"/v1/olts/{vsol['id']}/onus/authorize-profiles", json=alta, headers=env.headers()
     )
     assert vsol_alta.status_code == 400  # en VSOL el alta va con un plan
+
+
+def seed_onus(env: Env, olt_id: str, rows: list[dict[str, Any]]) -> None:
+    """Pone ONU en el monitoreo de una OLT, como las dejaría el sondeo."""
+
+    async def seed() -> None:
+        engine = create_engine(env.pg.app_url)
+        try:
+            async with tenant_session(session_factory(engine), env.tenant_a) as session:
+                for row in rows:
+                    session.add(OnuStatus(tenant_id=env.tenant_a, olt_id=UUID(olt_id), **row))
+        finally:
+            await engine.dispose()
+
+    asyncio.run(seed())
+
+
+def test_repeated_serial_is_explained_and_moved(env: Env) -> None:
+    """La OLT no deja el mismo serial dos veces y lo dice en inglés ("la MAC repetida", OLT 1 de
+    Tocaima, 2026-12-10). Olterra lo dice antes, en palabras, y con «Mover aquí» borra el
+    registro viejo (sin servicio) en el mismo plan del alta."""
+    bcd = create_olt(env, driver="bcd-gpon", real_ip="10.9.3.2", model="BCD-1508GS")
+    seed_onus(
+        env,
+        bcd["id"],
+        [
+            {
+                "pon": 1,
+                "onu": 4,
+                "serial": "GPON00A1B2C3",
+                "online": False,
+                "phase": "los",
+                "description": "CLIENTE_VIEJO",
+            },
+            {"pon": 2, "onu": 7, "serial": "GPON00D4E5F6", "online": True, "phase": "working"},
+        ],
+    )
+    url = f"/v1/olts/{bcd['id']}/onus/authorize-profiles"
+    alta = {
+        "pon": 2,
+        "onu": 3,
+        "serial": "GPON00A1B2C3",
+        "line_profile": 10,
+        "srv_profile": 11,
+        "customer": "Cliente Prueba",
+    }
+
+    published = len(env.publisher.plans)
+    refused = env.client.post(url, json=alta, headers=env.headers())
+    assert refused.status_code == 409, refused.text
+    detail = refused.json()["detail"]
+    assert "PON 1, posición 4" in detail and "CLIENTE_VIEJO" in detail
+    assert "Mover aquí" in detail
+    assert len(env.publisher.plans) == published  # nada llegó a la OLT
+
+    moved = env.client.post(
+        url, json={**alta, "replace": {"pon": 1, "onu": 4}}, headers=env.headers()
+    )
+    assert moved.status_code == 202, moved.text
+    commands = [s.command for s in env.publisher.plans[-1].steps]
+    delete, add = (
+        commands.index("ont delete 1 4"),
+        commands.index(
+            "ont add 2 3 sn-auth GPON00A1B2C3 ont-lineprofile-id 10 ont-srvprofile-id 11"
+        ),
+    )
+    assert delete < add
+    audit = env.client.get("/v1/audit", headers=env.headers()).text
+    assert "quita_registro_viejo" in audit
+
+    # En línea allá: otra ONU con el mismo serial. No se le corta el servicio a nadie.
+    online = env.client.post(
+        url,
+        json={**alta, "serial": "GPON00D4E5F6", "replace": {"pon": 2, "onu": 7}},
+        headers=env.headers(),
+    )
+    assert online.status_code == 409
+    assert "en línea" in online.json()["detail"]
+
+    # Un serial que Olterra no ve registrado: el alta va sin borrar nada, aunque pidan reemplazar.
+    fresh = env.client.post(
+        url,
+        json={**alta, "serial": "GPON00FFFF01", "replace": {"pon": 1, "onu": 4}},
+        headers=env.headers(),
+    )
+    assert fresh.status_code == 202, fresh.text
+    assert not any(
+        c.startswith("ont delete") for c in (s.command for s in env.publisher.plans[-1].steps)
+    )
+    # En hexadecimal es el mismo serial.
+    hexa = env.client.post(url, json={**alta, "serial": "47504F4E00A1B2C3"}, headers=env.headers())
+    assert hexa.status_code == 409
 
 
 def test_olt_remembers_its_alta_profiles(env: Env) -> None:

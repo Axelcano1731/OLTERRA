@@ -19,6 +19,7 @@ from sqlalchemy import select
 from olterra.api import jobs
 from olterra.db.models import AuditLog, PlanRun, ProvisionJob, ProvisionTemplate
 from olterra.db.session import create_engine, session_factory
+from olterra.devtools.vsol_sim import SimOnu
 from olterra.executor.bus import MemoryBus
 from olterra.executor.plan import CliCommand, Plan
 from olterra.executor.runner import PlanRunner
@@ -28,6 +29,7 @@ from tests.integration.test_api import (  # noqa: F401 - fixtures y ayudas compa
     SimulatorThread,
     create_olt,
     env,
+    seed_onus,
 )
 
 pytestmark = pytest.mark.postgres
@@ -347,5 +349,71 @@ def test_authorize_onu_without_private_commands(env: Env, no_wait: None) -> None
             onu = next(o for o in simulator.sim.config.onus if o.serial == "VSOL00BEEF01")
             assert not [line for line in onu.config if " pri " in line]
             assert any(" service-port " in line for line in onu.config)
+    finally:
+        state.settings.allow_unverified_writes = False
+
+
+def test_authorize_moves_a_repeated_serial(env: Env, no_wait: None) -> None:  # noqa: F811
+    """La ONU quedó registrada en otro PON (sin servicio) y ahora pide paso en el PON 1: la OLT
+    no deja su serial dos veces. Sin «Mover aquí», Olterra lo dice antes de tocar la OLT; con él,
+    el paso de autorizar borra el registro viejo y la ONU queda en el PON 1."""
+    state = env.client.app.state.olterra  # type: ignore[attr-defined]
+    state.settings.allow_unverified_writes = True  # el simulador es un firmware sin validar
+    try:
+        with SimulatorThread() as simulator:
+            simulator.sim.config.onus.append(SimOnu(2, 5, "VSOL00BEEF01", state="offline"))
+            olt = create_olt(
+                env,
+                real_ip="127.0.0.1",
+                ssh_port=simulator.port,
+                model="V1600G0-B",
+                firmware="V1.4.8R",
+                enable_password="olterra-sim",
+            )
+            seed_onus(
+                env,
+                olt["id"],
+                [
+                    {
+                        "pon": 2,
+                        "onu": 5,
+                        "serial": "VSOL00BEEF01",
+                        "online": False,
+                        "phase": "offline",
+                        "description": "CLIENTE_VIEJO",
+                    }
+                ],
+            )
+            template = env.client.post(
+                "/v1/provision-templates",
+                json={
+                    "name": "Hogar VLAN 111",
+                    "body": TEMPLATE,
+                    "onu_admin_password": ONU_ADMIN_KEY,
+                },
+                headers=env.headers(),
+            ).json()
+            alta = {
+                "template_id": template["id"],
+                "pon": 1,
+                "serial": "VSOL00BEEF01",
+                "customer": "Cliente Prueba",
+                "pppoe_user": "cliente.prueba",
+                "pppoe_password": PPPOE_KEY,
+            }
+            url = f"/v1/olts/{olt['id']}/onus/authorize"
+            refused = env.client.post(url, json=alta, headers=env.headers())
+            assert refused.status_code == 409, refused.text
+            assert "PON 2, posición 5" in refused.json()["detail"]
+
+            response = env.client.post(
+                url, json={**alta, "replace": {"pon": 2, "onu": 5}}, headers=env.headers()
+            )
+            assert response.status_code == 202, response.text
+            job = drive(env, response.json()["id"])
+            assert job["status"] == "done", job
+            onus = {(o.pon, o.onu): o.serial for o in simulator.sim.config.onus}
+            assert (2, 5) not in onus
+            assert onus[(1, job["onu"])] == "VSOL00BEEF01"
     finally:
         state.settings.allow_unverified_writes = False

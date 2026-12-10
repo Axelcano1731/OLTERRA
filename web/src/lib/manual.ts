@@ -475,7 +475,30 @@ export const MANUAL: ManualChapter[] = [
           list(
             'Si la ONU quedó autorizada pero faltó internet y Wi‑Fi, la tarjeta lo dice y ofrece **Configurar internet**: vuelve a escribir la clave PPPoE y continúa sin autorizar de nuevo.',
             'Si la OLT no respondió, revisa que el túnel esté arriba (**Túnel**) y pulsa **Intentar de nuevo**.',
-            'El mensaje en rojo dice qué falló, con las palabras de la OLT.',
+            'El mensaje en rojo dice qué falló en palabras y, al final, lo que respondió la OLT.',
+          ),
+        ],
+      },
+      {
+        id: 'repetida',
+        title: 'La ONU ya está registrada en otra posición (serial o "MAC" repetida)',
+        blocks: [
+          p(
+            'La OLT no deja registrar el mismo serial dos veces. Pasa cuando una ONU se cambia de PON o de caja, o cuando se reutiliza una ONU que quedó registrada en otro lado: pide paso, pero la OLT no la deja autorizar.',
+          ),
+          p(
+            'Olterra lo avisa en la tarjeta de la ONU nueva, antes de autorizar: **Esta ONU ya está registrada en esta OLT**, con el PON, la posición y el nombre del registro viejo.',
+          ),
+          steps(
+            'Si el registro viejo no tiene servicio (caído), pulsa **Mover aquí**.',
+            'Llena el alta como siempre y pulsa **Mover aquí y autorizar** (en VSOL, **Mover aquí, autorizar y configurar**).',
+            'Olterra quita el registro viejo y autoriza la ONU en su nuevo lugar, en un solo paso.',
+          ),
+          warn(
+            'Si el registro viejo está **en línea**, Olterra no lo toca: puede ser otra ONU con el serial repetido y se le cortaría el servicio a un cliente que navega. Revísala en el sitio con **Ver ese registro**.',
+          ),
+          tip(
+            'Si quitaste el registro viejo por fuera de Olterra y el aviso sigue, pulsa **Actualizar**: el monitoreo se pone al día en un minuto.',
           ),
         ],
       },
@@ -1120,6 +1143,7 @@ export const MANUAL: ManualChapter[] = [
 /** Atajos a lo que más se busca: el id del tema es `capítulo-tema`. */
 export const FREQUENT: { label: string; target: string }[] = [
   { label: 'Autorizar una ONU nueva', target: 'autorizar-buscar' },
+  { label: 'La OLT no deja autorizar (serial repetido)', target: 'autorizar-repetida' },
   { label: 'Un cliente no tiene internet', target: 'problemas-cliente-sin-internet' },
   { label: 'Cambiar el Wi‑Fi o el PPPoE', target: 'ficha-wifi' },
   { label: '¿El cliente llega a su plan?', target: 'ficha-consumo' },

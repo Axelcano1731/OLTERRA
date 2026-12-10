@@ -349,6 +349,8 @@ export interface AuthorizeIn extends CustomerService {
   equipment_id?: string
   /** Vacío: la primera posición libre del PON. */
   onu?: number
+  /** Dónde tiene la OLT este mismo serial (sin servicio): se borra antes del alta. */
+  replace?: OnuRef
 }
 
 /** Internet y WiFi de una ONU ya autorizada. */
