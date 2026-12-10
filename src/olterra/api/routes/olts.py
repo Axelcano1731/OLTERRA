@@ -277,6 +277,10 @@ async def update_olt(olt_id: UUID, body: OltUpdate, ctx: Tenant, state: State) -
             olt.cli_protocol = body.cli_protocol
         if body.telnet_port is not None:
             olt.telnet_port = body.telnet_port
+        if "default_line_profile" in changes:
+            olt.default_line_profile = body.default_line_profile
+        if "default_srv_profile" in changes:
+            olt.default_srv_profile = body.default_srv_profile
         secrets = sorted(changes & {"username", "password", "enable_password", "snmp_community"})
         if secrets:
             if olt.credential_id is None:
@@ -320,6 +324,7 @@ async def update_olt(olt_id: UUID, body: OltUpdate, ctx: Tenant, state: State) -
                 "snmp_port": olt.snmp_port,
                 "cli_protocol": olt.cli_protocol,
                 "telnet_port": olt.telnet_port,
+                "perfiles_alta": [olt.default_line_profile, olt.default_srv_profile],
                 "credenciales": secrets,
             },
             source_ip=ctx.client_ip,

@@ -1,6 +1,6 @@
 # Interfaz web
 
-> Última actualización: 2026-10-31
+> Última actualización: 2026-12-07
 
 La interfaz vive en `web/`: Vue 3 + TypeScript + Vite + Tailwind 4, la misma familia que
 Converza (barra lateral azul noche, Inter) con acento propio. Es una SPA que habla con la API
@@ -25,15 +25,30 @@ por HTTP; no tiene lógica de negocio propia.
 | `/alarmas` | **Alarmas**: abiertas (críticas primero) o el historial, por OLT; cada una lleva a la ficha de su ONU o a los clientes de su OLT o PON. Se refresca sola cada minuto | `/v1/alarms`, `/v1/olts` |
 | `/mapa` | **Mapa FTTH** (MapLibre, teselas de OpenFreeMap): modos **Ver** (tocar una caja, cable, poste u OLT abre su detalle), **Caja**, **Cable** (puntos, deshacer, terminar con doble toque), **Poste**, **Ubicar OLT** y **Factibilidad** (radio de 150 m a 1 km). La caja muestra sus puertos con el cliente, su estado y su señal; **Asignar** busca el cliente entre las ONU del monitoreo. Las cajas se pintan con la leyenda (clientes caídos, sin puertos, con puertos, empalme/ODF). Sin `map:write` solo se ve y se busca factibilidad | `/v1/map`, `/v1/map/config`, `/v1/map/boxes`, `/v1/map/cables`, `/v1/map/poles`, `/v1/map/olts/{id}/location`, `/v1/map/feasibility`, `/v1/monitoring/onus` |
 | `/bitacora` | **Bitácora** (solo con el permiso `audit:read`, es decir admin): quién hizo qué, cuándo y desde dónde, con lo que cambió (antes → después); filtros por OLT y por tipo y **Ver más** | `GET /v1/audit`, `GET /v1/olts` |
-| `/olts/:id/aprovisionar` | **Autorizar ONU** en esa OLT: al abrir busca sola en todos los PON (ONU nuevas) y lee la lista de clientes. En VSOL, **Autorizar** pide solo nombre del cliente (tildes y espacios se arreglan), plan, PPPoE y WiFi (las claves a la vista, sin campo de contraseña, para que el navegador no meta ahí un usuario y clave guardados): el resto lo hace el trabajo de alta y se ven los pasos con ✓. En HSGQ y BCD pide el nombre, la posición (la primera libre) y los perfiles de línea y de servicio de la OLT. **Últimas altas** guarda el resultado. Cada cliente de la OLT abre su ficha (y en VSOL tiene además Internet y WiFi con un plan) | `POST /v1/olts/{id}/onus/scan`, `/onus/authorize`, `/onus/authorize-profiles`, `/onus/configure`, `/v1/provision-jobs/{id}`, `/v1/olts/{id}/provision-jobs` |
+| `/olts/:id/aprovisionar` | **Autorizar ONU** en esa OLT: al abrir busca sola en todos los PON (ONU nuevas) y lee la lista de clientes. En VSOL, **Autorizar** pide solo nombre del cliente (tildes y espacios se arreglan), plan, PPPoE y WiFi (las claves a la vista, sin campo de contraseña, para que el navegador no meta ahí un usuario y clave guardados): el resto lo hace el trabajo de alta y se ven los pasos con ✓. En HSGQ y BCD pide el nombre, la posición (la primera libre) y los perfiles de línea y de servicio de la OLT, ya puestos con los de la última alta (o los fijados en **Editar OLT**). Si la ONU no acepta el PPPoE ni el WiFi desde la OLT (VSOL V422), el alta termina en verde y lo dice. **Últimas altas** guarda el resultado. Cada cliente de la OLT abre su ficha (y en VSOL tiene además Internet y WiFi con un plan) | `POST /v1/olts/{id}/onus/scan`, `/onus/authorize`, `/onus/authorize-profiles`, `/onus/configure`, `/v1/provision-jobs/{id}`, `/v1/olts/{id}/provision-jobs` |
 | `/plantillas`, `/plantillas/nueva`, `/plantillas/:id` | **Planes** (plantillas de aprovisionamiento): se copian de un cliente que ya navega ("Copiar como plan" en Aprovisionar abre esta pantalla y lee la ONU sola) o se llenan a mano; formulario para el caso de una VLAN y JSON para lo demás. **Gestión remota de la ONU**: firewall, ping, servicios abiertos desde internet (selección múltiple) y usuario y contraseña de administración de la ONU (y la cuenta normal del cliente, activa o desactivada). Las contraseñas se escriben y no se vuelven a mostrar ("Guardada"); avisa si se abre la web sin poner la de administración | `/v1/provision-templates`, `/queries` |
 | `/tunel` | MikroTik en el túnel: alta con su versión de RouterOS (7 → WireGuard, 6 → SSTP), rotación y cambio de versión; el script se muestra una sola vez | `/v1/tunnel/routers` |
 | `/conciliacion`, `/conciliacion/nueva`, `/conciliacion/:id` | Historial, nueva (archivos o demo) y detalle con filtros y CSV | `/v1/reconciliations` |
+| `/manual` | **Manual de uso**: capítulos por pantalla con pasos, consejos, tablas, problemas frecuentes y glosario; buscador (sin tildes ni guiones: "senal" encuentra "Señal", "wifi" encuentra "Wi‑Fi"), índice que resalta el capítulo que se lee, atajos a lo más buscado e **Imprimir o guardar en PDF**. Cada capítulo va en `#ancla` (`/manual#clientes`) | Nada: el texto está en `web/src/lib/manual.ts` |
 
 La barra lateral va por tareas: arriba lo del día a día (Inicio, Clientes, Autorizar ONU,
-Alarmas con el número de abiertas, Mapa FTTH), luego **Red** (OLT, Túnel) y **Ajustes** (Planes,
-Usuarios, Conciliación, Bitácora), y un buscador de clientes que lleva a Clientes con la búsqueda
-puesta. Se ven, sin abrirse, los módulos que vienen según el plan (app de campo).
+Alarmas con el número de abiertas, Mapa FTTH), luego **Red** (OLT, Túnel), **Ajustes** (Planes,
+Usuarios, Conciliación, Bitácora) y **Ayuda** (Manual), y un buscador de clientes que lleva a
+Clientes con la búsqueda puesta. Se ven, sin abrirse, los módulos que vienen según el plan (app
+de campo).
+
+## Manual de uso
+
+- **El texto vive en `web/src/lib/manual.ts`**: capítulos con temas y bloques (párrafo, pasos,
+  lista, consejo, cuidado, tabla). Los nombres de botones y pestañas van entre `**` y salen en
+  negrita sin `v-html`. **Si cambia un texto de una pantalla, cambia en el manual en el mismo
+  PR.**
+- **El botón Ayuda** (`HelpLink.vue`, en `PageHeader` y en la ficha del cliente) abre el
+  capítulo de la pantalla según `web/src/lib/manualHelp.ts`, que va aparte para que el texto
+  del manual solo se descargue al abrirlo.
+- `manual.test.ts` falla si una ruta nueva de `router.ts` no tiene capítulo, si un atajo apunta
+  a un tema que no existe, si una negrita queda abierta o si una tabla tiene filas cojas.
+- Para imprimir, el menú y los controles llevan `print:hidden`.
 
 ## Cómo habla con la API
 

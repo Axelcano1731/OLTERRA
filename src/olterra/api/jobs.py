@@ -480,6 +480,19 @@ async def _after_step(
 
     if job.step == "configure":
         failure = _failure(outputs, run)
+        if failure is not None and re.search(r"(?i)unsupport", failure):
+            # La ONU no habla los comandos privados de VSOL (la V422 de Tocaima, 2026-12-05): su
+            # PPPoE y su WiFi viven en la propia ONU. El alta sí quedó: autorizada y con servicio.
+            job.secrets = None
+            _set_detail(job, private_unsupported=True)
+            _log(
+                job,
+                "configure",
+                "Esta ONU no deja configurar internet ni WiFi desde la OLT: quedó autorizada y con "
+                "su servicio; el PPPoE y el WiFi se configuran en la propia ONU",
+            )
+            job.step = "verify"
+            return await _start_step(session, state, job)
         if failure is not None or result.status != "ok":
             raise JobError(
                 f"No se pudo configurar internet/WiFi: {failure or result.error or 'sin detalle'}"
@@ -744,7 +757,7 @@ def steps_view(job: ProvisionJob) -> list[dict[str, Any]]:
             step == "configure"
             and job.kind != "olt_password"
             and job.status == "done"
-            and not _wants_private(job)
+            and (not _wants_private(job) or (job.detail or {}).get("private_unsupported"))
         ):
             status = "skipped"
         view.append({"key": step, "label": LABELS[step], "status": status, "message": message})

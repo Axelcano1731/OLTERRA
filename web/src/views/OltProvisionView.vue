@@ -263,6 +263,8 @@ function switchOlt(event: Event): void {
           :olt-id="id"
           :row="row"
           :free-onu="freeOnu(row.pon)"
+          :default-line="olt.data.value?.default_line_profile"
+          :default-srv="olt.data.value?.default_srv_profile"
           @finished="onFinished()"
         />
       </ul>

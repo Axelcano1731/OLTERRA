@@ -51,6 +51,9 @@ export interface Olt {
   /** pending (nunca consultada), online o unreachable: lo actualiza cada consulta. */
   status: string
   last_seen_at: string | null
+  /** Perfiles que propone el alta en HSGQ y BCD: los de la última alta o los fijados. */
+  default_line_profile?: number | null
+  default_srv_profile?: number | null
   created_at: string
 }
 
@@ -109,6 +112,9 @@ export interface OltUpdate {
   password?: string
   enable_password?: string
   snmp_community?: string
+  /** Perfiles con que se dan de alta las ONU (HSGQ, BCD). */
+  default_line_profile?: number | null
+  default_srv_profile?: number | null
 }
 
 /** Claves nuevas del usuario con el que Olterra entra a la OLT (al menos una). */

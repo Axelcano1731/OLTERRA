@@ -4,6 +4,21 @@
 
 ### Agregado
 
+- **Manual de uso dentro de la aplicación** (`/manual`, **Manual** en el menú): 16 capítulos, de
+  Primeros pasos a Glosario, con pasos numerados, consejos, tablas (estados de la ONU, señal,
+  alarmas, qué hace cada marca) y problemas frecuentes. Tiene buscador sin tildes, índice que
+  sigue la lectura, atajos a lo que más se busca y botón para imprimirlo o guardarlo en PDF. Cada
+  pantalla tiene un botón **Ayuda** que abre su capítulo. El texto solo se descarga al abrir el
+  manual.
+- **Perfiles de alta por OLT (HSGQ, BCD)**: Autorizar ONU propone los perfiles de línea y de
+  servicio de la última alta en esa OLT, y se pueden fijar en Editar OLT (la BCD de Tocaima usa
+  10 y 11). Migración `0017` (`olts.default_line_profile`, `default_srv_profile`).
+- **Alta de ONU que no aceptan el PPPoE desde la OLT** (VSOL V422 de Tocaima): el alta termina en
+  verde, autorizada y con su servicio, y dice que el PPPoE y el WiFi se configuran en la propia
+  ONU. Antes decía "No terminó" aunque el cliente quedaba navegando.
+- Las líneas de servicio de VSOL (`tcont`, `gemport`, `service`, `service-port`) quedan
+  verificadas en la OLT de Tocaima con el alta de la ONU 3/1 desde Olterra.
+
 - **Sesiones PPPoE del MikroTik** (las 3 marcas): junto al sondeo de las OLT, cada 5 minutos
   Olterra lee del MikroTik del ISP, con su usuario de solo lectura, las sesiones PPPoE activas, los
   contadores de cada una y las colas. Cada ONU se une con su usuario PPPoE por el nombre del

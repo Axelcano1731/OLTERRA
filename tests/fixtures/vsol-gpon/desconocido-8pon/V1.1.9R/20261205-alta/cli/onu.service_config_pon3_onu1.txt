@@ -1,0 +1,7 @@
+----------onu 1 running-config----------
+onu 1 desc CLIENTE_001
+onu 1 profile onu default
+onu 1 tcont 1 dba default1
+onu 1 gemport 1 tcont 1 portid 145
+onu 1 service ser_1 gemport 1 vlan 111
+onu 1 service-port 1 gemport 1 uservlan 111 vlan 111

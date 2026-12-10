@@ -23,6 +23,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { getOlt, getOnuHistory, getOnuTraffic, type OnuStatus } from '@/api'
 import AlertBox from '@/components/AlertBox.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import HelpLink from '@/components/HelpLink.vue'
 import LoadingBlock from '@/components/LoadingBlock.vue'
 import OnuActionsBar from '@/components/onu/OnuActionsBar.vue'
 import OnuDevicesTab from '@/components/onu/OnuDevicesTab.vue'
@@ -131,6 +132,7 @@ const recentAlarms = computed(() => (history.data.value?.alarms ?? []).slice(0, 
       <RouterLink :to="{ name: 'clients', query: { olt: status.olt_id } }" class="hover:text-ink">
         {{ oltInfo.data.value?.name ?? 'OLT' }}
       </RouterLink>
+      <HelpLink class="ml-auto -my-2" />
     </nav>
 
     <!-- Encabezado: quién es, cómo está y qué se le puede hacer -->

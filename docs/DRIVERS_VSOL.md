@@ -32,6 +32,10 @@ la etiqueta del equipo. Los 34 comandos de lectura responden; lo distinto:
   opciones (`onu.pppoe_change`); el WiFi se pone con `onu.wifi_set` y desde ahí lo guarda la OLT.
   Los dos se probaron en producción el 2026-10-31 reescribiendo los mismos valores de un cliente
   (quedó conectado y con su misma red) y siguieron iguales después de reiniciar la ONU.
+- **La V422 no habla los comandos privados** (`pri`): ninguna de las 23 de la OLT 2 tiene
+  `pri equid` ni WAN en la OLT, y `show onu N pri wan_conn` responde `Unsupport private
+  protocol`. Su PPPoE vive en la ONU. Las V212 sí (16 de 16 con `pri equid`, 7 con PPPoE en la
+  OLT). El alta con un plan con PPPoE termina en verde y lo dice (2026-12-05).
 - **La ONU devuelve las claves en claro** por los comandos privados (`show onu N pri wan_conn`
   trae `pppoePassword` y la línea `… pwd <clave>`; `show onu N pri wifi_ssid 1`, `Preshared Key`):
   el ejecutor las tapa (`security/masking.py`) antes de que salgan; la configuración de la OLT
@@ -230,10 +234,10 @@ inyectar otro comando en la OLT.
 | `onu.set_description` | `onu {onu} desc {description}` | PON | escritura | Probada en producción en Tocaima (2026-10-31); el manual dice `description` y las dos OLT reales lo rechazan |
 | `onu.bind_line_profile` | `onu {onu} profile line {profile}` | PON | escritura | Manual v2.1 §20.2 |
 | `onu.bind_srv_profile` | `onu {onu} profile srv {profile}` | PON | escritura | Manual v2.1 §20.2 |
-| `onu.tcont` | `onu {onu} tcont {tcont} dba {profile}` | PON | escritura | Manual v2.1 §19.3.5 |
-| `onu.gemport` | `onu {onu} gemport {gemport} tcont {tcont}` | PON | escritura | Manual v2.1 §19.3.6 |
-| `onu.service` | `onu {onu} service {service} gemport {gemport} vlan {vlan}` | PON | escritura | Manual v2.1 §19.3.7 |
-| `onu.service_port` | `onu {onu} service-port {service_port} gemport {gemport} uservlan {user_vlan} vlan {vlan}` | PON | escritura | Manual v2.1 §19.3.8. La tabla dice `uservlan` y el ejemplo `user-vlan` |
+| `onu.tcont` | `onu {onu} tcont {tcont} dba {profile}` | PON | escritura | Manual v2.1 §19.3.5. Probado en producción en Tocaima (alta de la ONU 3/1 desde Olterra, 2026-12-05) |
+| `onu.gemport` | `onu {onu} gemport {gemport} tcont {tcont}` | PON | escritura | Manual v2.1 §19.3.6. Probado en producción en Tocaima (alta de la ONU 3/1 desde Olterra, 2026-12-05) |
+| `onu.service` | `onu {onu} service {service} gemport {gemport} vlan {vlan}` | PON | escritura | Manual v2.1 §19.3.7. Probado en producción en Tocaima (alta de la ONU 3/1 desde Olterra, 2026-12-05) |
+| `onu.service_port` | `onu {onu} service-port {service_port} gemport {gemport} uservlan {user_vlan} vlan {vlan}` | PON | escritura | Manual v2.1 §19.3.8. La tabla dice `uservlan` y el ejemplo `user-vlan`. Probado en producción en Tocaima (alta de la ONU 3/1 desde Olterra, 2026-12-05) |
 | `onu.portvlan_tag` | `onu {onu} portvlan {uni_kind} {uni} mode tag vlan {vlan}` | PON | escritura | Manual v2.1 §19.3.9 |
 | `onu.portvlan_transparent` | `onu {onu} portvlan {uni_kind} {uni} mode transparent` | PON | escritura | Manual v2.1 §19.3.9 |
 | `onu.bind_onu_profile` | `onu {onu} profile onu {profile}` | PON | escritura | Configuración guardada de ONU reales en la V1600G0-B (sin ejecutar aún) |

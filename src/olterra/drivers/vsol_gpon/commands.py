@@ -489,6 +489,9 @@ _LAB_VERIFIED = {
     # Ficha del cliente, en producción en Tocaima (2026-10-31): PPPoE y WiFi reescritos con los
     # mismos valores (quedaron iguales y conectados) y la ONU reiniciada (volvió en 76 s).
     "onu.pppoe_change", "onu.wifi_set", "onu.reboot",
+    # Líneas de servicio, del alta de la ONU 3/1 desde Olterra en Tocaima (2026-12-05). Con la
+    # sintaxis base: la de la V1600G0-B (con nombres y new_cos) sigue sin verificar.
+    "onu.tcont", "onu.gemport", "onu.service", "onu.service_port",
 }  # fmt: skip
 
 COMMANDS: dict[str, CommandTemplate] = {

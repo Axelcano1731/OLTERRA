@@ -61,6 +61,9 @@ class SimConfig:
     terminal_length_supported: bool = True
     onus: list[SimOnu] = field(default_factory=list)
     autofind: list[tuple[int, str]] = field(default_factory=list)
+    # Seriales de ONU que no hablan los comandos privados ("pri"): como la V422 de Tocaima,
+    # responden "Unsupport private protocol".
+    no_private: set[str] = field(default_factory=set)
     # Pruebas: False = la OLT dice que cambió la clave pero se queda con la anterior.
     password_change_applies: bool = True
     # (comando, pon) -> salida grabada. pon None = cualquier modo.
@@ -348,6 +351,8 @@ class _Cli:
         onu = next((o for o in self._onus() if o.onu == int(match.group(1))), None)
         if onu is None:
             return "Error: onu is not exist"
+        if " pri " in cmd and onu.serial in self.c.no_private:
+            return "Unsupport private protocol"
         # Como la OLT real: la clave PPPoE se guarda tapada (las de las cuentas también aquí).
         saved = re.sub(r" pwd \S+", " pwd ******", cmd)
         saved = re.sub(r"(_control enable \S+) \S+", r"\1 ******", saved)
