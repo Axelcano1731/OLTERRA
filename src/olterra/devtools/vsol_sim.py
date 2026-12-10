@@ -448,6 +448,9 @@ class _Cli:
             onu, profile, serial = int(match.group(1)), match.group(2), match.group(3)
             if any(o.onu == onu for o in self._onus()) or self.pon is None:
                 return f"Error: onu {onu} is already exist"
+            # La OLT no deja el mismo serial dos veces (texto simulado, 2026-12-10).
+            if any(o.serial == serial for o in self.c.onus):
+                return f"Error: the sn {serial} is already exist"
             self.c.onus.append(
                 SimOnu(
                     self.pon,

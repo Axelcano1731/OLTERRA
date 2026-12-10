@@ -15,11 +15,13 @@ import {
   getOlt,
   listJobs,
   listOlts,
+  listOnuStatus,
   listTemplates,
   scanOnus,
   type AutofindRow,
   type InterfacesBrief,
   type OnuPort,
+  type OnuStatus,
   type ProvisionJob,
 } from '@/api'
 import AlertBox from '@/components/AlertBox.vue'
@@ -32,6 +34,7 @@ import ProfileAuthorizeCard from '@/components/ProfileAuthorizeCard.vue'
 import StatusPill from '@/components/StatusPill.vue'
 import { fold } from '@/lib/format'
 import { JOB_STATUS, oltBrand, oltWrites } from '@/lib/labels'
+import { serialKey } from '@/lib/oltText'
 import { errorText, useAsync } from '@/lib/useAsync'
 import { usePlan } from '@/lib/usePlan'
 
@@ -66,8 +69,19 @@ const scan = usePlan()
 const scanError = ref<string | null>(null)
 let rescanned = false
 
+// Dónde tiene ya la OLT cada serial (del monitoreo): la OLT no deja el mismo serial dos veces.
+const registrations = useAsync(() => listOnuStatus({ olt_id: props.id }), false)
+
+function registeredFor(row: AutofindRow): OnuStatus | null {
+  const serial = serialKey(row.serial)
+  return (
+    registrations.data.value?.find((onu) => onu.serial && serialKey(onu.serial) === serial) ?? null
+  )
+}
+
 async function refresh(): Promise<void> {
   scanError.value = null
+  void registrations.reload()
   try {
     const plan = await scanOnus(props.id)
     await scan.follow(plan.plan_id)
@@ -253,6 +267,7 @@ function switchOlt(event: Event): void {
           :olt-id="id"
           :row="row"
           :plans="plans.data.value ?? []"
+          :registered="registeredFor(row)"
           @finished="onFinished"
         />
       </ul>
@@ -265,6 +280,7 @@ function switchOlt(event: Event): void {
           :free-onu="freeOnu(row.pon)"
           :default-line="olt.data.value?.default_line_profile"
           :default-srv="olt.data.value?.default_srv_profile"
+          :registered="registeredFor(row)"
           @finished="onFinished()"
         />
       </ul>

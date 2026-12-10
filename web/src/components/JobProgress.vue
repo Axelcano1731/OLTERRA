@@ -2,6 +2,7 @@
 import { Check, Circle, LoaderCircle, Minus, X } from '@lucide/vue'
 
 import type { JobStepStatus, ProvisionJob } from '@/api'
+import { oltErrorText } from '@/lib/oltText'
 
 import AlertBox from './AlertBox.vue'
 
@@ -61,7 +62,7 @@ const ICONS: Record<JobStepStatus, { icon: unknown; tone: string }> = {
       <template v-if="job.wifi_ssid"> WiFi: {{ job.wifi_ssid }}.</template>
     </AlertBox>
     <AlertBox v-else-if="job.status === 'failed'" tone="danger" title="No se pudo terminar">
-      {{ job.error }}
+      {{ job.error ? oltErrorText(job.error) : '' }}
     </AlertBox>
     <p v-if="job.unverified.length" class="text-xs text-warning">
       Modo laboratorio: corrieron comandos sin validar ({{ job.unverified.join(', ') }}).

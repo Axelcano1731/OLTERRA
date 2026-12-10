@@ -2,6 +2,7 @@ import { computed, ref, shallowRef } from 'vue'
 
 import type { WritePlan } from '@/api'
 
+import { explainOltError, oltErrorText } from './oltText'
 import { errorText } from './useAsync'
 import { usePlan } from './usePlan'
 
@@ -33,9 +34,10 @@ export function useWrite<K extends string>(labels: Record<K, WriteLabels>) {
     }
     if (result.status === 'ok') return { tone: 'success', text: label.ok }
     const failed = result.outputs?.find((output) => !output.ok)
+    const raw = failed?.error ?? result.error ?? 'sin respuesta'
     return {
       tone: 'danger',
-      text: `La OLT no lo hizo: ${failed?.error ?? result.error ?? 'sin respuesta'}`,
+      text: explainOltError(raw) ? oltErrorText(raw) : `La OLT no lo hizo: ${raw}`,
     }
   })
 

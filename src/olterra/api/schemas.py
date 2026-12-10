@@ -249,6 +249,11 @@ class _CustomerService(BaseModel):
         return check_cli_secret(value, low=8, label="Clave WiFi")
 
 
+class OnuRef(BaseModel):
+    pon: int = Field(ge=1, le=16)
+    onu: int = Field(ge=1, le=128)
+
+
 class AuthorizeIn(_CustomerService):
     """Alta de una ONU nueva: lo que sabe quien aprovisiona. Lo técnico lo resuelve Olterra."""
 
@@ -261,6 +266,13 @@ class AuthorizeIn(_CustomerService):
     )
     equipment_id: str | None = Field(None, pattern=r"^[A-Za-z0-9_.\-]{1,32}$")
     onu: int | None = Field(None, ge=1, le=128, description="Vacío: la primera posición libre")
+    replace: OnuRef | None = Field(
+        None,
+        description=(
+            "Dónde tiene la OLT registrado este mismo serial (sin servicio): Olterra borra ese"
+            " registro antes del alta, porque la OLT no deja el mismo serial dos veces"
+        ),
+    )
 
     @field_validator("serial")
     @classmethod
@@ -335,11 +347,6 @@ class OltPasswordChangeIn(BaseModel):
         return self
 
 
-class OnuRef(BaseModel):
-    pon: int = Field(ge=1, le=16)
-    onu: int = Field(ge=1, le=128)
-
-
 class OnuRename(OnuRef):
     """El nombre se guarda en la OLT sin espacios ni tildes (``Cristina Galvis`` →
     ``Cristina_Galvis``), como lo aceptan las tres marcas."""
@@ -362,6 +369,13 @@ class AuthorizeProfilesIn(OnuRef):
         min_length=1,
         max_length=80,
         description="Nombre del cliente (tildes y espacios se arreglan)",
+    )
+    replace: OnuRef | None = Field(
+        None,
+        description=(
+            "Dónde tiene la OLT registrado este mismo serial (sin servicio): Olterra borra ese"
+            " registro antes del alta, porque la OLT no deja el mismo serial dos veces"
+        ),
     )
 
     @field_validator("serial")

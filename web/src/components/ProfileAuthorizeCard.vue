@@ -2,11 +2,12 @@
 import { LoaderCircle, PlugZap } from '@lucide/vue'
 import { computed, ref } from 'vue'
 
-import { authorizeWithProfiles, type AutofindRow } from '@/api'
+import { authorizeWithProfiles, type AutofindRow, type OnuStatus } from '@/api'
 import { oltLabel } from '@/lib/oltText'
 import { useWrite } from '@/lib/useWrite'
 
 import AlertBox from './AlertBox.vue'
+import SerialTakenNotice from './SerialTakenNotice.vue'
 
 // Alta en las OLT que autorizan con sus perfiles de línea y de servicio (HSGQ, BCD).
 const props = defineProps<{
@@ -17,6 +18,8 @@ const props = defineProps<{
   /** Los perfiles de la última alta en esta OLT (o los fijados en Editar OLT). */
   defaultLine?: number | null
   defaultSrv?: number | null
+  /** Dónde tiene ya la OLT este mismo serial (del monitoreo), si lo tiene. */
+  registered?: OnuStatus | null
 }>()
 const emit = defineEmits<{ finished: [] }>()
 
@@ -29,7 +32,16 @@ const remembered = props.defaultLine !== null && props.defaultLine !== undefined
 const submitted = ref(false)
 const preview = computed(() => oltLabel(customer.value, 64))
 
+// La OLT no deja el mismo serial dos veces: un registro viejo sin servicio se quita en el mismo
+// paso ("Mover aquí"); uno en línea no se toca.
+const moving = computed(() => !!props.registered && !props.registered.online)
+const blocked = computed(() => !!props.registered?.online)
+
 const write = useWrite({
+  move: {
+    busy: 'Quitando el registro viejo y autorizando la ONU…',
+    ok: 'Listo: la ONU quedó autorizada aquí con el nombre del cliente y el registro viejo se quitó. Aparece en Clientes en el próximo sondeo.',
+  },
   authorize: {
     busy: 'Autorizando la ONU…',
     ok: 'Listo: la ONU quedó autorizada con el nombre del cliente. Aparece en Clientes en el próximo sondeo.',
@@ -39,8 +51,10 @@ const write = useWrite({
 async function authorize(): Promise<void> {
   submitted.value = true
   if (!preview.value) return
-  const ok = await write.run('authorize', () =>
+  const old = moving.value ? props.registered : null
+  const ok = await write.run(old ? 'move' : 'authorize', () =>
     authorizeWithProfiles(props.oltId, {
+      ...(old ? { replace: { pon: old.pon, onu: old.onu } } : {}),
       pon: props.row.pon,
       onu: position.value,
       serial: props.row.serial,
@@ -65,8 +79,22 @@ async function authorize(): Promise<void> {
           PON {{ row.pon }}<template v-if="row.model"> · {{ row.model }}</template>
         </span>
       </span>
-      <button v-if="!open" type="button" class="btn-primary" @click="open = true">Autorizar</button>
+      <button
+        v-if="!open"
+        type="button"
+        class="btn-primary"
+        :disabled="blocked"
+        @click="open = true"
+      >
+        {{ moving ? 'Mover aquí' : 'Autorizar' }}
+      </button>
     </div>
+    <SerialTakenNotice
+      v-if="registered && write.state.value?.tone !== 'success'"
+      class="mt-3"
+      :olt-id="oltId"
+      :registered="registered"
+    />
 
     <form v-if="open" class="mt-4 space-y-4" novalidate @submit.prevent="authorize">
       <div>
@@ -144,7 +172,7 @@ async function authorize(): Promise<void> {
         <button type="button" class="btn-ghost" @click="open = false">Cancelar</button>
         <button type="submit" class="btn-primary" :disabled="write.waiting.value">
           <LoaderCircle v-if="write.waiting.value" class="size-4 animate-spin" />
-          Autorizar
+          {{ moving ? 'Mover aquí y autorizar' : 'Autorizar' }}
         </button>
       </div>
     </form>

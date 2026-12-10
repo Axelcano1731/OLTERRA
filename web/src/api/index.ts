@@ -117,7 +117,14 @@ export const renameOnuOnOlt = (oltId: string, body: OnuRef & { description: stri
 /** Alta con los perfiles de línea y de servicio de la OLT (HSGQ, BCD), nombre y guardar. */
 export const authorizeWithProfiles = (
   oltId: string,
-  body: OnuRef & { serial: string; line_profile: number; srv_profile: number; customer: string },
+  body: OnuRef & {
+    serial: string
+    line_profile: number
+    srv_profile: number
+    customer: string
+    /** Dónde tiene la OLT este mismo serial (sin servicio): se borra antes del alta. */
+    replace?: OnuRef
+  },
 ) => api<WritePlan>(`/v1/olts/${encodeURIComponent(oltId)}/onus/authorize-profiles`, { json: body })
 /** Nombre y clave del WiFi desde la OLT (VSOL). La clave viaja sellada y no se guarda. */
 export const changeOnuWifi = (
