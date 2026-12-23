@@ -4,6 +4,13 @@
 
 ### Agregado
 
+- **Logo nuevo de Olterra** en toda la interfaz: el aro (el territorio) con un splitter adentro
+  (la OLT repartiendo la fibra a tres ONU), en índigo, de la misma familia que ISPWatch y
+  Converza. Está en la barra lateral, el encabezado del celular, el login (también de fondo),
+  el cambio de contraseña y el reporte de conciliación, que además toma los colores de la app.
+  Favicon nuevo con versión `.ico`, íconos para la pantalla de inicio del iPhone y de Android
+  (`manifest.webmanifest`) y kit de marca en `web/public/brand` (logo claro, oscuro y de un
+  color, ícono y símbolo, en SVG y PNG). Guía en `docs/MARCA.md`.
 - **ONU con el serial ya registrado en otra posición** ("la MAC repetida", OLT 1 de Tocaima): la
   OLT no deja el mismo serial dos veces y lo decía con un error en inglés. Ahora Autorizar ONU lo
   avisa en la tarjeta de la ONU nueva (PON, posición y nombre del registro viejo) y, si ese
@@ -50,6 +57,11 @@
 
 ### Arreglado
 
+- **CI: el trabajo `despliegue` fallaba al levantar Caddy** ("address already in use" en el
+  443) en algunas máquinas de GitHub con Ubuntu 26.04, que traen un proxy propio en
+  `127.0.0.2:443`. En el CI los puertos de Caddy se publican solo en `127.0.0.1`
+  (`deploy/produccion/pruebas/compose.ci.yml`) y el trabajo muestra quién escucha en 80 y 443
+  antes de instalar. Producción no cambia.
 - **BCD: las ONU que piden paso no aparecían en Autorizar ONU.** En `show ont autofind` el
   encabezado `Port SN` va con un solo espacio y el lector juntaba las dos columnas: no encontraba
   los seriales y descartaba el PON. Era la primera ONU nueva que mostraba la BCD de Tocaima.

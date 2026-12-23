@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="web/public/brand/olterra-logo-dark.svg">
+  <img src="web/public/brand/olterra-logo-light.svg" alt="Olterra" height="56">
+</picture>
+
 # Olterra
 
 **Tu OLT, tu fibra y tus clientes en un solo mapa.**
@@ -55,6 +60,7 @@ cd web; npm install; npm run dev      # http://localhost:5173
 | [DESPLIEGUE.md](docs/DESPLIEGUE.md) | Producción: servidor, dominio, `./olterra.sh`, respaldos, túnel y seguridad | `deploy/produccion/`, imágenes, variables de producción |
 | [INTERFAZ.md](docs/INTERFAZ.md) | Pantallas, cómo habla con la API, sesión, seguridad y comandos de la interfaz | Una pantalla, un endpoint que usa, la sesión |
 | [MANUAL_DESARROLLADOR.md](docs/MANUAL_DESARROLLADOR.md) | Instalación, pruebas, variables, herramientas | Entorno, comandos, pruebas |
+| [MARCA.md](docs/MARCA.md) | Logo, colores, archivos de marca y cómo usarlos | El logo, un color de la marca o un archivo de `web/public/brand` |
 | [CHANGELOG.md](CHANGELOG.md) | Versiones | Cada versión |
 
 La documentación se actualiza en el mismo cambio que el código.

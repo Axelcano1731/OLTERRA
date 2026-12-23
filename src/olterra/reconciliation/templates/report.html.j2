@@ -4,23 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }}</title>
+{# El favicon de Olterra (web/public/favicon.svg) dentro del archivo: el reporte se abre suelto. #}
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%231F3BEF'/%3E%3Cstop offset='.5' stop-color='%234B5CF7'/%3E%3Cstop offset='1' stop-color='%23948DFD'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='0' width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='32' r='20.6' stroke-width='5.8'/%3E%3Cpath d='M20.2 32H45.1M28 32C31.2 28.2 35.5 21.2 39.5 21.2H42.1M28 32C31.2 35.8 35.5 42.8 39.5 42.8H42.1' stroke-width='3'/%3E%3C/g%3E%3Cg fill='%23FFFFFF'%3E%3Ccircle cx='20.2' cy='32' r='5.4'/%3E%3Ccircle cx='42.1' cy='21.2' r='4.2'/%3E%3Ccircle cx='45.1' cy='32' r='4.4'/%3E%3Ccircle cx='42.1' cy='42.8' r='4.2'/%3E%3C/g%3E%3C/svg%3E">
 <style>
+  /* Fondos, texto y acento de la interfaz de Olterra (web/src/styles.css). */
   :root {
-    --bg: #f7f7f5; --surface: #ffffff; --text: #1d1d1b; --muted: #6b6b66; --line: #e3e2dd;
+    --bg: #f5f7fb; --surface: #ffffff; --text: #0f1a2e; --muted: #5b6b85; --line: #e2e7ef;
     --error: #b42318; --error-bg: #fdecea; --warn: #9a6700; --warn-bg: #fff4d6;
-    --info: #1f5fa8; --info-bg: #e8f1fb; --accent: #0f766e;
+    --info: #1f5fa8; --info-bg: #e8f1fb; --accent: #4f5bd5;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #161615; --surface: #1f1f1d; --text: #ecebe6; --muted: #a3a29b; --line: #34332f;
+      --bg: #0d1117; --surface: #161b22; --text: #e6edf3; --muted: #8b949e; --line: #2d3440;
       --error: #f97066; --error-bg: #3a1714; --warn: #f0c14b; --warn-bg: #352a0e;
-      --info: #7cb4f0; --info-bg: #13263a; --accent: #5eead4;
+      --info: #7cb4f0; --info-bg: #13263a; --accent: #8b93ff;
     }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
          font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+           font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .brand svg { width: 32px; height: 32px; flex-shrink: 0; }
   header h1 { font-size: 24px; margin: 0 0 4px; }
   header p { color: var(--muted); margin: 0; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 24px 0; }
@@ -47,6 +53,10 @@
 <body>
 <main>
   <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="olterra-g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1F3BEF"/><stop offset=".5" stop-color="#4B5CF7"/><stop offset="1" stop-color="#948DFD"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#olterra-g)"/><g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="20.9" stroke-width="4.6"/><path d="M20.2 32H45.1M28 32C31.2 28.2 35.5 21.2 39.5 21.2H42.1M28 32C31.2 35.8 35.5 42.8 39.5 42.8H42.1" stroke-width="2.1"/></g><g fill="#FFFFFF"><circle cx="20.2" cy="32" r="4.6"/><circle cx="42.1" cy="21.2" r="3.4"/><circle cx="45.1" cy="32" r="3.7"/><circle cx="42.1" cy="42.8" r="3.4"/></g></svg>
+      <span>Olterra</span>
+    </div>
     <h1>{{ title }}</h1>
     <p>{% if isp %}{{ isp }} · {% endif %}Generado {{ generated_at }}</p>
   </header>

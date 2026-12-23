@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import AlertBox from '@/components/AlertBox.vue'
+import BrandSymbol from '@/components/BrandSymbol.vue'
 import Logo from '@/components/Logo.vue'
 import { looksLikeApiKey } from '@/lib/apiKey'
 import { errorText } from '@/lib/useAsync'
@@ -80,14 +81,11 @@ function switchMode(): void {
       class="relative hidden overflow-hidden bg-sidebar p-12 text-white lg:flex lg:flex-col lg:justify-between"
     >
       <svg
-        class="pointer-events-none absolute -right-40 -bottom-40 size-[34rem] opacity-[0.07]"
-        viewBox="0 0 200 200"
+        class="pointer-events-none absolute -right-40 -bottom-40 size-[34rem] text-white opacity-[0.07]"
+        viewBox="8.8 8.8 46.4 46.4"
         aria-hidden="true"
       >
-        <circle cx="100" cy="100" r="96" fill="none" stroke="white" stroke-width="2" />
-        <circle cx="100" cy="100" r="70" fill="none" stroke="white" stroke-width="2" />
-        <circle cx="100" cy="100" r="44" fill="none" stroke="white" stroke-width="2" />
-        <circle cx="100" cy="100" r="16" fill="white" />
+        <BrandSymbol />
       </svg>
       <Logo />
       <div class="relative max-w-md">
