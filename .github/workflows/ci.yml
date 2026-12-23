@@ -84,12 +84,17 @@ jobs:
     env:
       OLTERRA_CONSTRUIR: "1"
       OLTERRA_VERSION: ci
+      # Puertos de Caddy solo en 127.0.0.1: algunas máquinas de GitHub tienen un proxy suyo en
+      # 127.0.0.2:443 que no deja tomar 0.0.0.0:443. Ver pruebas/compose.ci.yml.
+      COMPOSE_FILE: compose.yml:pruebas/compose.ci.yml
     steps:
       - uses: actions/checkout@v4
       - name: Scripts (shellcheck)
         run: shellcheck olterra.sh respaldo.sh auto-actualizar.sh pruebas/auto.sh
       - name: Actualización automática (lógica)
         run: ./pruebas/auto.sh
+      - name: Quién escucha en 80 y 443 antes de instalar
+        run: sudo ss -ltnup '( sport = :80 or sport = :443 )'
       - name: Instalar
         run: ./olterra.sh instalar localhost
       - name: Humo

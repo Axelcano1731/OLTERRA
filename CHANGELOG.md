@@ -57,6 +57,11 @@
 
 ### Arreglado
 
+- **CI: el trabajo `despliegue` fallaba al levantar Caddy** ("address already in use" en el
+  443) en algunas máquinas de GitHub con Ubuntu 26.04, que traen un proxy propio en
+  `127.0.0.2:443`. En el CI los puertos de Caddy se publican solo en `127.0.0.1`
+  (`deploy/produccion/pruebas/compose.ci.yml`) y el trabajo muestra quién escucha en 80 y 443
+  antes de instalar. Producción no cambia.
 - **BCD: las ONU que piden paso no aparecían en Autorizar ONU.** En `show ont autofind` el
   encabezado `Port SN` va con un solo espacio y el lector juntaba las dos columnas: no encontraba
   los seriales y descartaba el PON. Era la primera ONU nueva que mostraba la BCD de Tocaima.

@@ -206,6 +206,11 @@ correr ese comando en el servidor.
 4. Un commit que falló **no se reintenta**; el siguiente sí. Una actualización manual y la
    automática no se pisan (comparten un candado).
 
+El trabajo `despliegue` del CI instala todo con `./olterra.sh instalar localhost` en una máquina
+de GitHub y hace las pruebas de humo. Ahí Caddy publica sus puertos solo en `127.0.0.1`
+(`pruebas/compose.ci.yml`, sumado con `COMPOSE_FILE`): algunas de esas máquinas traen un proxy
+de GitHub en `127.0.0.2:443`, que no deja tomar `0.0.0.0:443`. En producción no se usa.
+
 Activarla, una vez, en el servidor:
 
 ```bash

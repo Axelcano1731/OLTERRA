@@ -1,0 +1,13 @@
+# Solo para el CI: el trabajo `despliegue` de .github/workflows/ci.yml lo suma con COMPOSE_FILE.
+#
+# Algunas máquinas de GitHub con Ubuntu 26.04 traen un proxy de GitHub escuchando en
+# 127.0.0.2:443. En Linux, eso no deja tomar 0.0.0.0:443 y la instalación falla al levantar
+# Caddy ("address already in use"). Aquí Caddy publica sus puertos solo en 127.0.0.1, que no
+# choca con ese proxy y alcanza para las pruebas de humo (https://localhost).
+# En producción no se usa: el servidor publica 80 y 443 en todas sus direcciones.
+services:
+  web:
+    ports: !override
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+      - "127.0.0.1:443:443/udp"
