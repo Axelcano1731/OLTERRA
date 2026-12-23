@@ -108,6 +108,9 @@ Requiere Node 22.12 o superior (CI y la imagen usan Node 24).
 - Identificadores en inglés; textos en español, cortos y en segunda persona ("Agrega tu OLT").
 - Colores como variables en `web/src/styles.css`; el modo oscuro sigue al sistema y solo
   redefine esas variables.
+- El logo es `Logo.vue` (ícono y nombre) y el símbolo suelto `BrandSymbol.vue`; los favicon,
+  los íconos del celular y los archivos de marca están en `web/public`. Ver
+  [MARCA.md](MARCA.md).
 - Piezas reutilizables en `web/src/components`; lógica pura (con pruebas) en `web/src/lib`.
 - Sin librería de componentes: Tailwind y unos pocos componentes propios alcanzan por ahora.
 
